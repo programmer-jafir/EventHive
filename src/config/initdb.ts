@@ -19,12 +19,12 @@ category VARCHAR(25) NOT NULL
 CHECK(category IN ('tech','music','workshop')),
 date TIMESTAMPTZ NOT NULL,
 location VARCHAR NOT NULL,
-total_seats INTEGER NOT NULL CHECK (total_seats > 0),
-available_seats INTEGER NOT NULL,
+total_seats INT NOT NULL CHECK (total_seats > 0),
+available_seats INT NOT NULL ,
 CONSTRAINT check_available_seats_range 
         CHECK (available_seats >= 0 AND available_seats <= total_seats),
 price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
-organizer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+organizer_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 created_at TIMESTAMP DEFAULT NOW(),
 updated_at TIMESTAMP DEFAULT NOW()
 
@@ -32,9 +32,9 @@ updated_at TIMESTAMP DEFAULT NOW()
 
 CREATE TABLE IF NOT EXISTS bookings(
 id SERIAL PRIMARY KEY,
-event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
-attendee_id INTEGER NOT NULL REFERENCES users(id),
-tickets_booked INTEGER NOT NULL CHECK (tickets_booked > 0),
+event_id INT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+attendee_id INT NOT NULL REFERENCES users(id),
+tickets_booked INT NOT NULL CHECK (tickets_booked > 0),
 total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
 status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
     CHECK (status IN ('confirmed', 'cancelled')),
