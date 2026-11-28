@@ -37,9 +37,27 @@ const getAllEvent=async() =>{
 
         return result;
 }
-
+const updateEvent=async(payload: any, id: string, organizerId: string) =>{
+    const {title, description, category, date, location, total_seats,price} = payload;
+    
+        const result = await pool.query(
+            ` UPDATE events
+SET 
+title = COALESCE($1, title),
+description = COALESCE($2, description),
+category = COALESCE($3, category),
+date = COALESCE($4, date),
+location = COALESCE($5, location),
+total_seats = COALESCE($6, total_seats),
+price = COALESCE($7, price),
+updated_at = Now()
+WHERE id = $8 AND organizer_id = $9 RETURNING *
+`,[title?? null, description ?? null, category?? null, date?? null, location?? null, total_seats?? null, price?? null, id, organizerId])
+return result
+}
 export const eventService={
     createEvent,
     getSingleEvent,
-    getAllEvent
+    getAllEvent,
+    updateEvent
 }

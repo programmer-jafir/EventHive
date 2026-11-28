@@ -26,7 +26,7 @@ const createEvent: RequestHandler = async (req, res, next) => {
 const getSingleEvent: RequestHandler = async (req, res, next) => {
     try {
 
-        const {id} =req.params;
+        const { id } = req.params;
         const result = await eventService.getSingleEvent(id as string)
         sendResponse(res, {
             statusCode: 200,
@@ -61,9 +61,50 @@ const getAllEvent: RequestHandler = async (req, res, next) => {
         })
     }
 }
+const updateEvent: RequestHandler = async (req, res, next) => {
+    try {
+        if (!req.user?.id) {
+            return sendResponse(res, {
+                statusCode: 401,
+                success: false,
+                message: "Unauthorized",
+            });
+        }
 
-export const eventController={
+        const { id } = req.params;
+        const result = await eventService.updateEvent(
+            req.body,
+            id as string,
+            String(req.user.id),
+        );
+
+        if (!result.rows[0]) {
+            return sendResponse(res, {
+                statusCode: 403,
+                success: false,
+                message: "You are not allowed to update this event",
+            });
+        }
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Event updated successfully",
+            data: result.rows[0],
+        })
+    } catch (error) {
+        sendResponse(res, {
+            statusCode: 500,
+            success: false,
+            message: "Event not updated ",
+            error: error,
+        })
+    }
+}
+
+export const eventController = {
     createEvent,
     getSingleEvent,
-    getAllEvent
+    getAllEvent,
+    updateEvent
 }
