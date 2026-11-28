@@ -23,7 +23,47 @@ const createEvent: RequestHandler = async (req, res, next) => {
         })
     }
 }
+const getSingleEvent: RequestHandler = async (req, res, next) => {
+    try {
+
+        const {id} =req.params;
+        const result = await eventService.getSingleEvent(id as string)
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Events retrieved successfully",
+            data: result.rows[0],
+        })
+    } catch (error) {
+        sendResponse(res, {
+            statusCode: 500,
+            success: false,
+            message: "Events not retrieved",
+            error: error,
+        })
+    }
+}
+const getAllEvent: RequestHandler = async (req, res, next) => {
+    try {
+        const result = await eventService.getAllEvent()
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Events retrieved all successfully",
+            data: result,
+        })
+    } catch (error) {
+        sendResponse(res, {
+            statusCode: 500,
+            success: false,
+            message: "Events all not retrieved",
+            error: error,
+        })
+    }
+}
 
 export const eventController={
-    createEvent
+    createEvent,
+    getSingleEvent,
+    getAllEvent
 }
