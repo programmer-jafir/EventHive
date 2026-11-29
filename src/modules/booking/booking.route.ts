@@ -7,5 +7,6 @@ import { bookingController } from "./booking.controller";
 const bookingRouter = Router()
 
 bookingRouter.post('/', authMiddleware(USER_ROLE.organizer, USER_ROLE.attendee), bookingController.bookingEvent)
+bookingRouter.get('/', authMiddleware(USER_ROLE.organizer, USER_ROLE.attendee), bookingController.getAllBookingEvent)
 
 export default bookingRouter;

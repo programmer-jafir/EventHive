@@ -72,6 +72,49 @@ const bookingEvent = async (payload: IBookingRequest, userId: string) => {
     }
 }
 
+
+const getAllBookingEvent = async (userId: string) => {
+    try {
+ const { rows } = await pool.query(
+        `SELECT
+            b.id,
+            e.id AS event_id,
+            e.title,
+            e.date,
+            e.location,
+            b.tickets_booked,
+            b.total_price,
+            b.status,
+            b.created_at
+        FROM bookings b
+        JOIN events e ON b.event_id = e.id
+        WHERE b.attendee_id = $1
+        ORDER BY b.created_at DESC`,
+        [userId]
+    );
+
+    return rows.map((b) => {
+        return {
+            id: b.id,
+            event: {
+                id: b.event_id,
+                title: b.title,
+                date: b.date,
+                location: b.location
+            },
+            tickets_booked: b.tickets_booked,
+            total_price: b.total_price,
+            status: b.status,
+            created_at: b.created_at
+        };
+    });
+       
+    } catch (error) {
+        throw error
+    }
+}
+
 export const bookingService = {
-    bookingEvent
+    bookingEvent,
+    getAllBookingEvent
 }
