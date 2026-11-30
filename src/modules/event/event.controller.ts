@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { eventService } from "./event.service";
+import { userInfo } from "node:os";
 
 const createEvent: RequestHandler = async (req, res, next) => {
     try {
