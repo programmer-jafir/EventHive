@@ -5,15 +5,8 @@ import { bookingService } from './booking.service';
 
 const bookingEvent: RequestHandler = async (req, res, next) => {
     try {
-        if (!req.user?.id) {
-            return sendResponse(res, {
-                statusCode: 401,
-                success: false,
-                message: "Unauthorized",
-            });
-        }
-
-        const result = await bookingService.bookingEvent(req.body, req.user.id);
+         const userId = req.user?.id;
+        const result = await bookingService.bookingEvent(req.body, userId);
         sendResponse(res, {
             statusCode: 201,
             success: true,
@@ -32,13 +25,6 @@ const bookingEvent: RequestHandler = async (req, res, next) => {
 const getAllBookingEvent: RequestHandler = async (req, res, next) => {
     try {
         const userId = req.user?.id;
-        if (!userId) {
-            return sendResponse(res, {
-                statusCode: 401,
-                success: false,
-                message: "Unauthorized",
-            });
-        }
 
         const result = await bookingService.getAllBookingEvent(userId);
         sendResponse(res, {
@@ -57,9 +43,31 @@ const getAllBookingEvent: RequestHandler = async (req, res, next) => {
     }
 }
 
+const cancleBookingEvent: RequestHandler = async (req, res, next) => {
+    try {
+        const userId = req.user?.id as string;
+        const { id } = req.params;
+        const result = await bookingService.cancleBookingEvent(id as string, userId);
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Booking cancelled successfully",
+            data: result,
+        })
+    } catch (error) {
+
+        sendResponse(res, {
+            statusCode: res.statusCode,
+            success: false,
+            message: error instanceof Error ? error.message : "Bookings not retrieved",
+            error:error,
+        });
+    }
+}
 export const bookingController ={
     bookingEvent,
-    getAllBookingEvent
+    getAllBookingEvent,
+    cancleBookingEvent
 }
 
 
