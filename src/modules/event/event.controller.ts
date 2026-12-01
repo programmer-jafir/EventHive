@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import sendResponse from "../../utils/sendResponse";
+import { AppError } from "../../utils/AppError";
 import { eventService } from "./event.service";
-import { userInfo } from "node:os";
 
 const createEvent: RequestHandler = async (req, res, next) => {
     try {
@@ -103,9 +103,38 @@ const updateEvent: RequestHandler = async (req, res, next) => {
     }
 }
 
+const deletSingleEvent: RequestHandler = async (req, res, next) => {
+    try {
+        if (!req.user?.id) {
+            return sendResponse(res, {
+                statusCode: 401,
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+        await eventService.deletSingleEvent(req.params.id as string, req.user.id as string);
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Event deleted successfully",
+            data: null,
+        });
+    } catch (error) {
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        next(error);
+    }
+}
+
 export const eventController = {
     createEvent,
     getSingleEvent,
     getAllEvent,
-    updateEvent
+    updateEvent,
+    deletSingleEvent
 }

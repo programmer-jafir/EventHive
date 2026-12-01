@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import { AppError } from "../../utils/AppError";
 import type { IBookingRequest, IEventBooking } from "./booking.interface";
 
 const bookingEvent = async (payload: IBookingRequest, userId: string) => {
@@ -144,13 +145,14 @@ const cancleBookingEvent = async (id: string, userId: string) => {
         const booking = bookingResult.rows[0];
         console.log(bookingResult)
         if (!booking) {
-            throw new Error("404, Booking does not exist");
+            throw new AppError("Booking does not exist", 404);
+            // throw new Error("404, Booking does not exist");
         }
         if (Number(booking.attendee_id) !== Number(userId)) {
             throw new Error("403, You do not own this booking");
         }
         if (booking.status === "cancelled") {
-            throw new Error("409, Booking has already been cancelled");
+            throw new AppError("Booking has already been cancelled", 409)
         }
         if (new Date(booking.event_date).getTime() <= Date.now()) {
             throw new Error("400, Booking cannot be cancelled after the event has started");

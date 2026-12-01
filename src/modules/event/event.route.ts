@@ -10,4 +10,5 @@ eventRouter.post('/', authMiddleware(USER_ROLE.organizer), eventController.creat
 eventRouter.get('/:id', eventController.getSingleEvent)
 eventRouter.get('/', eventController.getAllEvent)
 eventRouter.put('/:id',authMiddleware(USER_ROLE.organizer), eventController.updateEvent)
+eventRouter.delete('/:id', authMiddleware(USER_ROLE.organizer), eventController.deletSingleEvent)
 export default eventRouter;

@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import { AppError } from "../../utils/AppError";
 import type { IEvent } from "./event.interface";
 
 const createEvent=async(payload: IEvent, id: string) =>{
@@ -96,9 +97,65 @@ return result
 }
 
 
+const deletSingleEvent = async (id: string, organizerId: string) => {
+    const eventId = Number(id);
+
+    if (!eventId || eventId <= 0) {
+        throw new AppError("Invalid event id", 400);
+    }
+
+    try {
+
+        const eventResult = await pool.query(
+            `SELECT organizer_id
+             FROM events
+             WHERE id = $1
+             FOR UPDATE`,
+            [eventId]
+        );
+
+
+        const event = eventResult.rows[0];
+
+
+
+        if (!event) {
+            throw new AppError("Event does not exist", 404);
+        }
+
+        
+        if (Number(event.organizer_id) !== Number(organizerId)) {
+            throw new AppError("You are not allowed to delete this event", 403);
+        }
+
+        const confirmedBooking = await pool.query(
+            `SELECT 1
+             FROM bookings
+             WHERE event_id = $1 AND status = 'confirmed'
+             LIMIT 1`,
+            [eventId]
+        );
+
+        if (confirmedBooking.rows.length > 0) {
+            throw new AppError("Cannot delete an event with confirmed bookings", 400);
+        }
+
+        await pool.query(
+            `DELETE FROM events
+             WHERE id = $1`,
+            [eventId]
+        );
+
+        return null;
+    } catch (error) {
+        throw error;
+    } 
+}
+
 export const eventService={
     createEvent,
     getSingleEvent,
     getAllEvent,
-    updateEvent
+    updateEvent,
+    deletSingleEvent
 }

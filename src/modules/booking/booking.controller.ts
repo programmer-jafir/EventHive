@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import sendResponse from "../../utils/sendResponse";
+import { AppError } from "../../utils/AppError";
 import { bookingService } from './booking.service';
 
 
@@ -55,7 +56,6 @@ const cancleBookingEvent: RequestHandler = async (req, res, next) => {
             data: result,
         })
     } catch (error) {
-
         sendResponse(res, {
             statusCode: res.statusCode,
             success: false,
