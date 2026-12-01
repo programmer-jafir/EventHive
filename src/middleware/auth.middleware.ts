@@ -30,13 +30,13 @@ const authMiddleware = (...roles:Role[])=>{
     );
     console.log(user.rows[0])
 
-    // if(user.rows[0].role !== decode.role){
-    //     sendResponse(res, {
-    //         statusCode: 403,
-    //         success: false,
-    //         message: "caller is not an organizer",
-    //     })
-    // }
+    if(user.rows[0].role !== decode.role){
+        sendResponse(res, {
+            statusCode: 403,
+            success: false,
+            message: "caller is not an owner",
+        })
+    }
 
     if(roles.length && !roles.includes(user.rows[0].role)){
           return  sendResponse(res, {

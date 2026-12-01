@@ -6,7 +6,7 @@ import { eventService } from "./event.service";
 const createEvent: RequestHandler = async (req, res, next) => {
     try {
         if (!req.user) {
-            throw new Error("Unauthorized")
+            throw new AppError("Unauthorized", 401);
         }
         const result = await eventService.createEvent(req.body, (req.user.id as string))
         sendResponse(res, {
@@ -16,12 +16,14 @@ const createEvent: RequestHandler = async (req, res, next) => {
             data: result,
         })
     } catch (error) {
-        sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: "Event not created",
-            error: error,
-        })
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 const getSingleEvent: RequestHandler = async (req, res, next) => {
@@ -33,15 +35,17 @@ const getSingleEvent: RequestHandler = async (req, res, next) => {
             statusCode: 200,
             success: true,
             message: "Events retrieved successfully",
-            data: result.rows[0],
+            data: result,
         })
     } catch (error) {
-        sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: "Events not retrieved",
-            error: error,
-        })
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 const getAllEvent: RequestHandler = async (req, res, next) => {
@@ -54,12 +58,14 @@ const getAllEvent: RequestHandler = async (req, res, next) => {
             data: result,
         })
     } catch (error) {
-        sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: "Events all not retrieved",
-            error: error,
-        })
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 const updateEvent: RequestHandler = async (req, res, next) => {
@@ -94,12 +100,14 @@ const updateEvent: RequestHandler = async (req, res, next) => {
             data: result.rows[0],
         })
     } catch (error) {
-        sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: "Event not updated ",
-            error: error,
-        })
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 

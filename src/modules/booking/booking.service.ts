@@ -7,12 +7,10 @@ const bookingEvent = async (payload: IBookingRequest, userId: string) => {
     const ticketsBooked = Number(payload.tickets_booked);
 
     if (!eventId || eventId <= 0) {
-        const error = new Error("Valid event_id required");
-        throw error
+        throw new AppError("Invalid event id", 400);
     }
     if (!ticketsBooked || ticketsBooked <= 0) {
-        const error = new Error("input valid number for ticketsBooked");
-        throw error
+        throw new AppError("tickets_booked must be at least 1", 400);
     }
 
 
@@ -27,19 +25,19 @@ const bookingEvent = async (payload: IBookingRequest, userId: string) => {
         );
 
         if (eventResult.rows.length === 0) {
-            const error = new Error("Event does not exist");
-            throw error
+            throw new AppError("Event does not exist", 404);
         }
 
         const event = eventResult.rows[0] as IEventBooking;
 
         if (String(event.organizer_id) === String(userId)) {
-            const error = new Error("Organizer cannot book own event");
-            throw error
+            throw new AppError("Organizers cannot book their own events", 403);
+        }
+        if (new Date(event.date).getTime() <= Date.now()) {
+            throw new AppError("This event has already started", 400);
         }
         if (event.available_seats < ticketsBooked) {
-            const error = new Error("Insufficient seats for booking");
-            throw error
+            throw new AppError("Insufficient available seats for this event", 400);
         }
 
         const updateResult = await pool.query(
@@ -53,8 +51,7 @@ const bookingEvent = async (payload: IBookingRequest, userId: string) => {
         );
 
         if (updateResult.rows.length === 0) {
-            const error = new Error("Insufficient seats for booking");
-            throw error
+            throw new AppError("Insufficient available seats for this event", 400);
         }
 
         const totalPrice = Number(event.price) * ticketsBooked;

@@ -15,12 +15,14 @@ const bookingEvent: RequestHandler = async (req, res, next) => {
             data: result,
         })
     } catch (error) {
-        sendResponse(res, {
-            statusCode: 400,
-            success: false,
-            message: error instanceof Error ? error.message : "Something went wrong",
-            error:error,
-        });
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 const getAllBookingEvent: RequestHandler = async (req, res, next) => {
@@ -29,18 +31,20 @@ const getAllBookingEvent: RequestHandler = async (req, res, next) => {
 
         const result = await bookingService.getAllBookingEvent(userId);
         sendResponse(res, {
-            statusCode: 201,
+            statusCode: 200,
             success: true,
             message: "Bookings retrieved successfully",
             data: result,
         })
     } catch (error) {
-        sendResponse(res, {
-            statusCode: 400,
-            success: false,
-            message: error instanceof Error ? error.message : "Bookings not retrieved",
-            error:error,
-        });
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 
@@ -56,12 +60,14 @@ const cancleBookingEvent: RequestHandler = async (req, res, next) => {
             data: result,
         })
     } catch (error) {
-        sendResponse(res, {
-            statusCode: res.statusCode,
-            success: false,
-            message: error instanceof Error ? error.message : "Bookings not retrieved",
-            error:error,
-        });
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 export const bookingController ={

@@ -1,24 +1,27 @@
 import type { RequestHandler } from "express";
-import { passwordHelpers } from '../../utils/passwordHelpers';
-import { pool } from "../../config/db";
 import { authService } from "./auth.service";
 import sendResponse from "../../utils/sendResponse";
+import { AppError } from "../../utils/AppError";
 
 const signup: RequestHandler = async (req, res, next) => {
     try {
-        const result = await authService.signup(req.body)
+        const result = await authService.signup(req.body, req.user?.email as string);
         sendResponse(res, {
             statusCode: 201,
             success: true,
             message: "User registered successfully",
             data: result,
         })
+
     } catch (error) {
-        res.send({
-            success: false,
-            message: error instanceof Error ? error.message : "Something went wrong",
-            data: error,
-        })
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 
@@ -38,11 +41,14 @@ const login: RequestHandler = async (req, res, next) => {
             },
         })
     } catch (error) {
-        res.send({
-            success: false,
-            message: error instanceof Error ? error.message : "Something went wrong",
-            data: error,
-        })
+        if (error instanceof AppError) {
+            return sendResponse(res, {
+                statusCode: error.statusCode,
+                success: false,
+                message: error.message,
+            });
+        }
+        return next(error);
     }
 }
 
