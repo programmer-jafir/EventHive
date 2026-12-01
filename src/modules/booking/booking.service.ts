@@ -116,69 +116,90 @@ const getAllBookingEvent = async (userId: string) => {
 }
 
 const cancleBookingEvent = async (id: string, userId: string) => {
-    const bookingId = Number(id);
+    const bookId = Number(id);
+    const attendId = Number(userId);
 
-    if (!Number.isInteger(bookingId) || bookingId <= 0) {
-        throw new Error("400, Invalid booking id");
+    if (!bookId || bookId <= 0) {
+        throw new AppError("Invalid booking id", 400);
+    }
+    if (!attendId || attendId <= 0) {
+        throw new AppError("Unauthorized", 401);
     }
 
     try {
 
+        // Get a booking 
         const bookingResult = await pool.query(
-            `SELECT
-                b.id,
-                b.event_id,
-                b.attendee_id,
-                b.tickets_booked,
-                b.total_price,
-                b.status,
-                b.created_at,
-                b.updated_at,
-                e.date AS event_date
-             FROM bookings b
-             JOIN events e ON e.id = b.event_id
-             WHERE b.id = $1
-             FOR UPDATE OF b, e`,
-            [userId]
+            `SELECT *
+             FROM bookings
+             WHERE id = $1
+             FOR UPDATE`,
+            [bookId]
         );
 
         const booking = bookingResult.rows[0];
-        console.log(bookingResult)
+
         if (!booking) {
             throw new AppError("Booking does not exist", 404);
-            // throw new Error("404, Booking does not exist");
-        }
-        if (Number(booking.attendee_id) !== Number(userId)) {
-            throw new Error("403, You do not own this booking");
-        }
-        if (booking.status === "cancelled") {
-            throw new AppError("Booking has already been cancelled", 409)
-        }
-        if (new Date(booking.event_date).getTime() <= Date.now()) {
-            throw new Error("400, Booking cannot be cancelled after the event has started");
         }
 
-        await pool.query(
-            `UPDATE events
-             SET available_seats = available_seats + $1,
-                 updated_at = NOW()
-             WHERE id = $2`,
-            [booking.tickets_booked, booking.event_id]
+
+        if (Number(booking.attendee_id) !== attendId) {
+            throw new AppError("You do not own this booking", 403);
+        }
+
+
+        if (booking.status === "cancelled") {
+            throw new AppError("Booking has already been cancelled", 409);
+        }
+
+    // Get the event result
+        const eventResult = await pool.query(
+            `SELECT date
+             FROM events
+             WHERE id = $1
+             FOR UPDATE`,
+            [booking.event_id]
         );
 
-        const updatedBooking = await pool.query(
+        const event = eventResult.rows[0];
+        if (!event) {
+            throw new AppError("Event does not exist", 404);
+        }
+        if (new Date(event.date).getTime() <= Date.now()) {
+            throw new AppError("Booking cannot be cancelled after the event has started", 400);
+        }
+
+        // Updte booking status
+        const bookingUpdate = await pool.query(
             `UPDATE bookings
              SET status = 'cancelled',
                  updated_at = NOW()
              WHERE id = $1
              RETURNING id, event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at`,
-            [userId]
-        );  
+            [bookId]
+        );
+        if (!bookingUpdate.rows[0]) {
+            throw new AppError("Booking could not be cancelled", 409);
+        }
 
-        return updatedBooking.rows[0];
+        // Update available seat
+        const eventUpdate = await pool.query(
+            `UPDATE events
+             SET available_seats = available_seats + $1,
+                 updated_at = NOW()
+             WHERE id = $2
+             RETURNING id`,
+            [booking.tickets_booked, booking.event_id]
+        );
+        if (!eventUpdate.rows[0]) {
+            throw new AppError("Event does not exist", 404);
+        }
+
+        return bookingUpdate.rows[0];
     } catch (error) {
         throw error;
-    } 
+    }
 };
 
 export const bookingService = {
